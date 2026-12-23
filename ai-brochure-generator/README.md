@@ -88,6 +88,17 @@ The generated brochure is saved as `brochure.md` in the current directory.
 
 You can override the model with the `OPENAI_MODEL` environment variable. The default is `gpt-4o-mini`.
 
+
+## Run the tests
+
+From the project directory:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The initial unit tests cover HTML extraction and basic URL validation. Run them locally before treating the project as verified.
+
 ## Notes and limitations
 
 - The first version processes one webpage, not an entire website crawl.
