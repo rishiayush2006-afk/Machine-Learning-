@@ -25,25 +25,46 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def create_llm_client() -> tuple[OpenAI, str]:
+    """Create an OpenAI-compatible client for Ollama or OpenAI."""
+    provider = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
+
+    if provider == "ollama":
+        base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
+        model = os.getenv("OLLAMA_MODEL", "qwen3:4b")
+
+        # Ollama requires a non-empty key in the OpenAI SDK, but ignores its value.
+        client = OpenAI(base_url=base_url, api_key="ollama")
+        return client, model
+
+    if provider == "openai":
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError(
+                "LLM_PROVIDER is 'openai' but OPENAI_API_KEY is missing."
+            )
+
+        model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        return OpenAI(api_key=api_key), model
+
+    raise ValueError(
+        f"Unsupported LLM_PROVIDER '{provider}'. Choose 'ollama' or 'openai'."
+    )
+
+
 def main() -> int:
     load_dotenv()
     args = parse_args()
 
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        print("Error: OPENAI_API_KEY is missing. Add it to your .env file.")
-        return 1
-
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-
     try:
+        client, model = create_llm_client()
+
         print(f"Fetching website: {args.url}")
         website = fetch_website(args.url)
 
         print(f"Extracted content from: {website.title}")
-        client = OpenAI(api_key=api_key)
-
         print(f"Generating brochure with model: {model}")
+
         brochure = generate_brochure(client, website, model)
 
         output_path = Path(args.output)
