@@ -51,7 +51,7 @@ def main() -> int:
         print(f"Brochure saved to: {output_path.resolve()}")
         return 0
 
-    except (ValueError, RuntimeError, OSError, Exception) as error:
+    except Exception as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1
 
